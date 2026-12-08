@@ -1,6 +1,6 @@
 {
   "generated_at": "2026-10-20T04:00:54Z",
-  "data_sha256": "947dcfd55ee71d3d7186a865723f26af6b4719cbc1b806a80272e2e181b2c0a8",
+  "data_sha256": "62222ace36b8c761172483a76f744c85412b6f2f44d97cbcd78854633969b7f2",
   "provenance_expectations": {
     "missing_posture": 48,
     "partial_source_refs": 458
@@ -18,21 +18,21 @@
   },
   "counts": {
     "profiles": 406,
-    "cases": 111,
+    "cases": 112,
     "organizations": 88,
     "tradecraft": 272,
     "infrastructure": 30,
     "leads": 20,
-    "sources": 991,
+    "sources": 992,
     "indicators": 974
   },
   "totals": {
-    "entities": 927,
-    "claims": 3932,
+    "entities": 928,
+    "claims": 3933,
     "publishers": 374
   },
   "by_type": {
-    "cluster": 111,
+    "cluster": 112,
     "facilitator": 93,
     "front_company": 82,
     "infrastructure": 30,
@@ -46,13 +46,13 @@
     "affected-organization-report": 34,
     "charged-allegation": 88,
     "convicted": 11,
-    "officially-attributed": 271,
+    "officially-attributed": 272,
     "research-attributed": 419,
     "sanctioned-designation": 93,
     "unverified-lead": 11
   },
   "by_status": {
-    "needs_corroboration": 546,
+    "needs_corroboration": 547,
     "published": 381
   },
   "indicators": {
