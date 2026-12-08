@@ -1,0 +1,70 @@
+{
+  "id": "crypto-incident-doj-binance-2026-civil-forfeiture",
+  "type": "cluster",
+  "name": "Binance — November 2026 DOJ civil forfeiture filing",
+  "status": "needs_corroboration",
+  "confidence": "high",
+  "attribution": {
+    "status": "officially-attributed",
+    "legal_posture": "DOJ reported that the United States filed a civil forfeiture claim. The filing alleges that the assets were proceeds and laundered funds from the Binance theft.",
+    "as_of": "2026-11-23",
+    "source_ids": [
+      "doj-2026-11-23-binance-civil-forfeiture"
+    ]
+  },
+  "identity_boundary": "The November 23 civil filing concerning assets that DOJ reports were previously restrained following the October 2026 Binance theft. The record covers the filing and its stated connection to the earlier restraint.",
+  "caveats": [
+    "The amount describes assets sought in a civil filing. The cited release does not establish final forfeiture.",
+    "The evidence comes from one DOJ source family."
+  ],
+  "sources": [
+    {
+      "source_id": "doj-2026-11-23-binance-civil-forfeiture",
+      "support": "Reports the November 23 civil forfeiture filing and links the assets to the earlier DOJ-announced restraint. Source credit: U.S. Department of Justice, U.S. Attorney’s Office for the District of Columbia, November 23, 2026. Official agency prose under 17 U.S.C. § 105(a).",
+      "locator": "Press release body, paragraph beginning ‘As detailed in court filings earlier today’"
+    }
+  ],
+  "claims": [
+    {
+      "id": "claim-doj-2026-11-23-civil-forfeiture-filing",
+      "type": "legal_event",
+      "predicate": "doj_reported_civil_forfeiture_filing",
+      "value": {
+        "date": "2026-11-23",
+        "filing_party": "United States",
+        "action": "civil forfeiture claim filed",
+        "asset": "USDC",
+        "reported_amount_usd": {
+          "comparison": "over",
+          "amount": 1100000000
+        },
+        "asset_posture": "alleged proceeds and laundered funds from the October 2026 theft",
+        "prior_restraint": "DOJ reported that the assets had previously been subject to a government-requested restraining order"
+      },
+      "confidence": "high",
+      "status": "needs_corroboration",
+      "observed_at": "2026-11-23",
+      "sources": [
+        {
+          "source_id": "doj-2026-11-23-binance-civil-forfeiture",
+          "locator": "Press release body, paragraph beginning ‘As detailed in court filings earlier today’, sentence 1, filing and amount clause",
+          "quote": "the United States filed a civil claim to forfeit over $1.1 billion of USDC"
+        },
+        {
+          "source_id": "doj-2026-11-23-binance-civil-forfeiture",
+          "locator": "Press release body, paragraph beginning ‘As detailed in court filings earlier today’, sentence 1, characterization of funds",
+          "quote": "proceeds and laundered funds"
+        },
+        {
+          "source_id": "doj-2026-11-23-binance-civil-forfeiture",
+          "locator": "Press release body, paragraph beginning ‘As detailed in court filings earlier today’, sentence 2, prior restraint clause",
+          "quote": "these assets had previously been subject to a government requested restraining order"
+        }
+      ],
+      "notes": [
+        "The amount describes assets sought in the civil filing. The underlying proceeds allegation and any final forfeiture judgment are separate from the filing."
+      ]
+    }
+  ],
+  "last_verified_at": "2026-12-08"
+}
