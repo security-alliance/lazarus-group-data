@@ -10,6 +10,10 @@ permissions:
 
 jobs:
   validate-and-deploy:
+    if: github.ref == 'refs/heads/main'
+    concurrency:
+      group: lazarus-group-site-deploy
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -22,14 +26,75 @@ jobs:
         run: node tools/validate.cjs
       - name: Check validator failure cases
         run: node --test tools/validate.test.cjs
-      - name: Trigger site build
+      - name: Update site data pointer
+        id: update-site
+        env:
+          SITE_REPO_DEPLOY_KEY: ${{ secrets.SITE_REPO_DEPLOY_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          deploy_dir=$(mktemp -d)
+          trap 'rm -rf "$deploy_dir"' EXIT
+          printf '%s\n' "${SITE_REPO_DEPLOY_KEY:?SITE_REPO_DEPLOY_KEY is not configured}" > "$deploy_dir/id_ed25519"
+          unset SITE_REPO_DEPLOY_KEY
+          printf '%s\n' 'github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl' > "$deploy_dir/known_hosts"
+          export GIT_SSH_COMMAND="ssh -F /dev/null -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$deploy_dir/known_hosts -i $deploy_dir/id_ed25519"
+          data_url=https://github.com/security-alliance/lazarus-group-data.git
+          git clone --single-branch --branch main --no-recurse-submodules git@github.com:security-alliance/lazarus-group.git "$deploy_dir/site"
+          cd "$deploy_dir/site"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          for attempt in 1 2 3; do
+            data_head=$(git ls-remote --exit-code "$data_url" refs/heads/main | cut -f1)
+            if [[ "$data_head" != "$GITHUB_SHA" ]]; then
+              echo "Skipping superseded data revision $GITHUB_SHA; main is $data_head."
+              exit 0
+            fi
+            site_data=$(git ls-tree origin/main -- data | awk '$1 == "160000" {print $3}')
+            if [[ -z "$site_data" ]]; then
+              echo 'Site main has no data submodule.' >&2
+              exit 1
+            fi
+            if [[ "$site_data" == "$GITHUB_SHA" ]]; then
+              echo "Site data pointer already matches $GITHUB_SHA."
+              exit 0
+            fi
+            if [[ "$(git rev-parse HEAD:data)" != "$GITHUB_SHA" ]]; then
+              git update-index --cacheinfo "160000,$GITHUB_SHA,data"
+              git commit -m "Update data to ${GITHUB_SHA:0:7}"
+            fi
+            base=$(git rev-parse origin/main)
+            site_commit=$(git rev-parse HEAD)
+            if git push origin HEAD:refs/heads/main; then
+              printf 'updated=true\nsite_commit=%s\n' "$site_commit" >> "$GITHUB_OUTPUT"
+              echo "Pushed site commit $site_commit for data $GITHUB_SHA."
+              exit 0
+            fi
+            git fetch origin main
+            if git merge-base --is-ancestor "$site_commit" origin/main; then
+              printf 'updated=true\nsite_commit=%s\n' "$site_commit" >> "$GITHUB_OUTPUT"
+              echo "Site commit $site_commit reached main for data $GITHUB_SHA."
+              exit 0
+            fi
+            if [[ "$attempt" == 3 || "$(git rev-parse origin/main)" == "$base" ]]; then
+              echo 'Site push failed.' >&2
+              exit 1
+            fi
+            if ! git rebase origin/main; then
+              git rebase --abort
+              git reset --hard origin/main
+            fi
+          done
+      - name: Trigger optional site build hook
+        if: steps.update-site.outputs.updated == 'true'
         env:
           SITE_DEPLOY_HOOK: ${{ secrets.SITE_DEPLOY_HOOK }}
         shell: bash
         run: |
           if [ -z "$SITE_DEPLOY_HOOK" ]; then
-            echo 'SITE_DEPLOY_HOOK is not configured; site deployment skipped.'
+            echo 'SITE_DEPLOY_HOOK is not configured; Workers Builds deploys the site push.'
             exit 0
           fi
-          curl --fail --silent --show-error --request POST "$SITE_DEPLOY_HOOK"
+          curl --fail --silent --show-error --output /dev/null --max-time 30 --request POST "$SITE_DEPLOY_HOOK"
           echo 'Site deploy hook accepted.'
